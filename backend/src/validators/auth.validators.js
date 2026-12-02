@@ -1,32 +1,32 @@
 import { body } from "express-validator";
 import {
-  patronNombreUsuario,
-  patronCorreo,
-  patronContrasena,
-} from "../utilidades/expresionesRegulares.js";
+  usernamePattern,
+  emailPattern,
+  passwordPattern,
+} from "../utils/regex.js";
 
 // Reglas para el registro: cada body("campo") define las reglas de un campo
-export const validarRegistro = [
-  body("nombreUsuario")
+export const validateRegister = [
+  body("username")
     .trim()
-    .matches(patronNombreUsuario)
+    .matches(usernamePattern)
     .withMessage("El nombre de usuario debe tener entre 3 y 20 caracteres: letras, números y guion bajo."),
-  body("correo")
+  body("email")
     .trim()
-    .matches(patronCorreo)
+    .matches(emailPattern)
     .withMessage("El correo no tiene un formato válido."),
-  body("contrasena")
-    .matches(patronContrasena)
+  body("password")
+    .matches(passwordPattern)
     .withMessage("La contraseña debe tener mínimo 8 caracteres, con al menos una letra y un número."),
 ];
 
 // Reglas para el acceso: aquí solo exigimos que no estén vacíos
-export const validarAcceso = [
-  body("identificador")
+export const validateLogin = [
+  body("identifier")
     .trim()
     .notEmpty()
     .withMessage("Escribe tu usuario o tu correo."),
-  body("contrasena")
+  body("password")
     .notEmpty()
     .withMessage("Escribe tu contraseña."),
 ];

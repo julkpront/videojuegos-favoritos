@@ -35,9 +35,10 @@ Los datos de los juegos vienen de la API de RAWG. La clave vive solo en el backe
 
 ## 3. Convenciones
 
-- **Nombres en español, sin tildes ni eñes:** funciones, variables, tablas, columnas, rutas y commits. Solo quedan en inglés las palabras del lenguaje y de las librerías (`async`, `fetch`, `useState`...). Los ganchos propios empiezan por `use` porque React lo exige.
+- **Código en inglés, como se hace en el sector:** carpetas, archivos, funciones, variables, tablas y columnas de la base de datos, rutas de la API, campos JSON, variables de entorno y ramas. Las funciones y variables van en `camelCase`, los componentes de React en `PascalCase` y las columnas de la base de datos en `snake_case`. Los ganchos propios empiezan por `use` porque React lo exige.
+- **En español:** los comentarios del código, los mensajes que ve la persona en la web, el README, este documento y los commits.
 - **Módulos ES en el backend:** se escribe `import` y `export` (no `require`), igual que en React. Se activa con `"type": "module"` en `backend/package.json`.
-- **Ramas:** `main` (solo lo entregable), `develop` (trabajo) y `funcionalidad/<nombre>` por cada feature.
+- **Ramas:** `main` (solo lo entregable), `develop` (trabajo) y `feature/<name>` por cada feature.
 - **Al terminar cada feature grande:** commit, push y merge a `develop`. Al final, `develop` pasa a `main`.
 - **Commits en español**, con este formato: `funcionalidad: ...`, `arreglo: ...`, `estilos: ...`, `docs: ...`.
 - **Secretos:** nunca al repositorio. Van en `.env` (ignorado por git) y se deja un `.env.example`.
@@ -52,11 +53,11 @@ Los datos de los juegos vienen de la API de RAWG. La clave vive solo en el backe
 Navegador (React)
    │  fetch con el token en la cabecera
    ▼
-Express: ruta → middlewares (verificarToken, validar) → controlador
+Express: route → middlewares (verifyToken, validateFields) → controller
                                                          │
                                        ┌─────────────────┴──────────────┐
                                        ▼                                ▼
-                              consultas SQL (pg)              servicio de RAWG (fetch)
+                              queries SQL (pg)               servicio de RAWG (fetch)
                                        ▼
                                PostgreSQL (Render)
 ```
@@ -69,64 +70,68 @@ Cada capa hace una sola cosa: la **ruta** decide qué controlador, el **middlewa
 videojuegos-favoritos/
 ├─ PASOS.md
 ├─ README.md
+├─ docs/
 ├─ backend/
 │  ├─ index.js
 │  ├─ .env.example
-│  ├─ sql/esquema.sql
+│  ├─ sql/schema.sql
 │  └─ src/
-│     ├─ configuracion/    baseDatos.js, entorno.js
-│     ├─ rutas/            autenticacion.rutas.js, juegos.rutas.js, favoritos.rutas.js
-│     ├─ controladores/    autenticacion, juegos, favoritos
-│     ├─ consultas/        usuarios, juegos, favoritos (SQL)
-│     ├─ servicios/        rawg.servicio.js
-│     ├─ middlewares/      verificarToken.js, validarCampos.js, manejarErrores.js
-│     ├─ validadores/      autenticacion.validadores.js
-│     └─ utilidades/       expresionesRegulares.js
+│     ├─ config/           database.js, env.js
+│     ├─ routes/           auth.routes.js, games.routes.js, favorites.routes.js
+│     ├─ controllers/      auth, games, favorites
+│     ├─ queries/          users, games, favorites (SQL)
+│     ├─ services/         rawg.service.js
+│     ├─ middlewares/      verifyToken.js, validateFields.js, errorHandler.js
+│     ├─ validators/       auth.validators.js
+│     └─ utils/            regex.js
 └─ frontend/
    └─ src/
-      ├─ paginas/          Explorar, DetalleJuego, Favoritos, Acceso, Registro, NoEncontrada
-      ├─ componentes/      Cabecera, Pie, TarjetaJuego, FormularioFiltros, Paginacion, RutaProtegida
-      ├─ contexto/         ContextoAutenticacion.jsx
-      ├─ ganchos/          usePeticion.js, useRetardo.js
-      ├─ servicios/        api.js
-      ├─ utilidades/       expresionesRegulares.js
-      └─ estilos/          reset.css, variables.css, global.css
+      ├─ pages/            Explore, GameDetail, Favorites, Login, Register, NotFound
+      ├─ components/       Header, Footer, GameCard, FilterForm, Pagination, ProtectedRoute
+      ├─ context/          AuthContext.jsx
+      ├─ hooks/            useFetch.js, useDebounce.js
+      ├─ services/         api.js
+      ├─ utils/            regex.js
+      └─ styles/           reset.css, variables.css, global.css
 ```
 
 ### 4.3 Modelo de datos (PostgreSQL)
 
 ```
-usuarios   (id PK, nombre_usuario UNIQUE, correo UNIQUE, contrasena_hash)
-juegos     (id_rawg PK, titulo, imagen, fecha_lanzamiento, puntuacion)
-favoritos  (id PK, usuario_id FK→usuarios, juego_id FK→juegos,
-            completado BOOLEAN DEFAULT false, creado_en,
-            UNIQUE (usuario_id, juego_id))
+users      (id PK, username UNIQUE, email UNIQUE, password_hash)
+games      (rawg_id PK, title, image, release_date, rating)
+favorites  (id PK, user_id FK→users, game_id FK→games,
+            completed BOOLEAN DEFAULT false, created_at,
+            UNIQUE (user_id, game_id))
 ```
 
-- **Relaciones:** `usuarios` 1–N `favoritos` y `juegos` 1–N `favoritos`. Entre usuarios y juegos hay una relación N–M a través de `favoritos`.
-- **Sin duplicados:** el `UNIQUE (usuario_id, juego_id)` lo garantiza la propia base de datos.
-- **`creado_en` (en `favoritos`):** fecha y hora en que se añadió el favorito. La rellena la base de datos sola (`DEFAULT NOW()`) y sirve para ordenar la lista del más reciente al más antiguo.
-- **¿Por qué una tabla `juegos`?** Guarda una copia de lo mínimo (título, imagen...) para pintar tus favoritos sin pedirlos a RAWG cada vez.
+- **Relaciones:** `users` 1–N `favorites` y `games` 1–N `favorites`. Entre usuarios y juegos hay una relación N–M a través de `favorites`.
+- **Sin duplicados:** el `UNIQUE (user_id, game_id)` lo garantiza la propia base de datos.
+- **`created_at` (en `favorites`):** fecha y hora en que se añadió el favorito. La rellena la base de datos sola (`DEFAULT NOW()`) y sirve para ordenar la lista del más reciente al más antiguo.
+- **¿Por qué una tabla `games`?** Guarda una copia de lo mínimo (título, imagen...) para pintar tus favoritos sin pedirlos a RAWG cada vez.
 
 ### 4.4 Rutas de la API
 
 | Método y ruta | Qué hace | ¿Token? |
 |---|---|---|
-| `POST /api/autenticacion/registro` | Crea un usuario | No |
-| `POST /api/autenticacion/acceso` | Inicia sesión y devuelve el token | No |
-| `GET /api/autenticacion/yo` | Devuelve el usuario del token | Sí |
-| `GET /api/juegos?busqueda=&genero=&plataforma=&ordenar=&pagina=` | Busca juegos en RAWG | No |
-| `GET /api/juegos/filtros` | Géneros y plataformas para los desplegables | No |
-| `GET /api/juegos/:idRawg` | Detalle de un juego | No |
-| `GET /api/favoritos?pagina=&completado=` | Mis favoritos, paginados | Sí |
-| `GET /api/favoritos/ids` | Solo los ids, para marcar ⭐ en explorar | Sí |
-| `POST /api/favoritos` | Guarda un favorito (sin duplicados) | Sí |
-| `PUT /api/favoritos/:idRawg` | Marca o desmarca como completado | Sí |
-| `DELETE /api/favoritos/:idRawg` | Quita un favorito | Sí |
+| `POST /api/auth/register` | Crea un usuario | No |
+| `POST /api/auth/login` | Inicia sesión y devuelve el token | No |
+| `GET /api/auth/me` | Devuelve el usuario del token | Sí |
+| `GET /api/games?search=&genre=&platform=&ordering=&page=` | Busca juegos en RAWG | No |
+| `GET /api/games/filters` | Géneros y plataformas para los desplegables | No |
+| `GET /api/games/:rawgId` | Detalle de un juego | No |
+| `GET /api/favorites?page=&completed=` | Mis favoritos, paginados | Sí |
+| `GET /api/favorites/ids` | Solo los ids, para marcar ⭐ en explorar | Sí |
+| `POST /api/favorites` | Guarda un favorito (sin duplicados) | Sí |
+| `PUT /api/favorites/:rawgId` | Marca o desmarca como completado | Sí |
+| `DELETE /api/favorites/:rawgId` | Quita un favorito | Sí |
+| `GET /api/health` | Comprueba que el servidor y la base de datos responden | No |
+
+Campos JSON del cuerpo: registro `username`, `email`, `password`; acceso `identifier` (usuario o correo) y `password`. Las respuestas de error llevan `message`, o `errors` con una lista de `{ field, message }`.
 
 ### 4.5 Pantallas del frontend
 
-`/` explorar · `/juego/:idRawg` detalle · `/acceso` · `/registro` · `/favoritos` (ruta protegida) · `*` no encontrada.
+`/` explorar · `/game/:rawgId` detalle · `/login` · `/register` · `/favorites` (ruta protegida) · `*` no encontrada.
 
 ### 4.6 Validaciones con regex (las mismas en front y back)
 
@@ -153,23 +158,23 @@ Marca cada casilla al terminar. Cada paso con **Commit** acaba con commit, push 
 
 ### Bloque B: backend I (servidor y autenticación)
 
-- [ ] **Paso 3. Servidor y base de datos.** Servidor Express, configuración, base de datos en Render, `sql/esquema.sql` con las 3 tablas y la ruta `GET /api/salud`.
-  - Rama: `funcionalidad/servidor-base`.
-  - **Comprobamos:** `/api/salud` responde y las tablas existen en pgAdmin.
+- [ ] **Paso 3. Servidor y base de datos.** Servidor Express, configuración, base de datos en Render, `sql/schema.sql` con las 3 tablas y la ruta `GET /api/health`.
+  - Rama: `feature/server-base`.
+  - **Comprobamos:** `/api/health` responde y las tablas existen en pgAdmin.
   - **Commit:** `funcionalidad: servidor Express y esquema de la base de datos`
-- [ ] **Paso 4. Autenticación.** Registro, acceso y `yo`, con contraseñas cifradas, token JWT, validaciones con regex, middleware `verificarToken` y manejador de errores.
-  - Rama: `funcionalidad/autenticacion`.
-  - **Comprobamos con Postman:** registro correcto, correo repetido, contraseña débil, acceso correcto e incorrecto, `yo` con y sin token.
+- [ ] **Paso 4. Autenticación.** Registro, acceso y `me`, con contraseñas cifradas, token JWT, validaciones con regex, middleware `verifyToken` y manejador de errores.
+  - Rama: `feature/authentication`.
+  - **Comprobamos con Postman:** registro correcto, correo repetido, contraseña débil, acceso correcto e incorrecto, `me` con y sin token.
   - **Commit:** `funcionalidad: autenticación con JWT y validaciones`
 
 ### Bloque C: backend II (juegos y favoritos)
 
-- [ ] **Paso 5. Juegos desde RAWG.** Servicio de RAWG y rutas de `/api/juegos`: búsqueda con filtros, **ordenación**, paginación, detalle y listas de géneros y plataformas.
-  - Rama: `funcionalidad/juegos-rawg`.
+- [ ] **Paso 5. Juegos desde RAWG.** Servicio de RAWG y rutas de `/api/games`: búsqueda con filtros, **ordenación**, paginación, detalle y listas de géneros y plataformas.
+  - Rama: `feature/rawg-games`.
   - **Comprobamos con tu clave real** (desde mi entorno no puedo llamar a RAWG).
   - **Commit:** `funcionalidad: búsqueda de juegos con filtros, ordenación y paginación`
 - [ ] **Paso 6. Favoritos.** Guardar, listar con paginación, listar ids, marcar completado y eliminar.
-  - Rama: `funcionalidad/favoritos`.
+  - Rama: `feature/favorites`.
   - **Comprobamos:** guardar dos veces el mismo juego no duplica, y un usuario no ve los favoritos de otro.
   - **Commit:** `funcionalidad: favoritos y check de completados`
 
@@ -177,17 +182,17 @@ Marca cada casilla al terminar. Cada paso con **Commit** acaba con commit, push 
 
 - [ ] **Paso 7. Desplegar la API en Render** (raíz `backend`, variables de entorno y CORS) y probarla en producción.
   - **Commit:** `funcionalidad: despliegue de la API`
-- [ ] **Paso 8. Base del frontend.** Vite, React Router, `reset.css`, variables y estilos globales, estructura HTML semántica (cabecera, nav, main y pie con enlace a RAWG), `ContextoAutenticacion` y `servicios/api.js`.
-  - Rama: `funcionalidad/frontend-base`.
+- [ ] **Paso 8. Base del frontend.** Vite, React Router, `reset.css`, variables y estilos globales, estructura HTML semántica (cabecera, nav, main y pie con enlace a RAWG), `AuthContext` y `services/api.js`.
+  - Rama: `feature/frontend-base`.
   - **Commit:** `funcionalidad: base del frontend con rutas, estilos y contexto`
 
 ### Bloque E: acceso y explorar
 
-- [ ] **Paso 9. Acceso y registro.** Formularios con regex y mensajes de error, `RutaProtegida` y cabecera que cambia con la sesión.
-  - Rama: `funcionalidad/acceso-frontend`.
+- [ ] **Paso 9. Acceso y registro.** Formularios con regex y mensajes de error, `ProtectedRoute` y cabecera que cambia con la sesión.
+  - Rama: `feature/frontend-auth`.
   - **Commit:** `funcionalidad: acceso y registro en el frontend`
-- [ ] **Paso 10. Explorar.** Buscador (con `useRetardo` y `useRef`), filtros de género y plataforma, **ordenación**, paginación y `TarjetaJuego` con la estrella de favorito.
-  - Rama: `funcionalidad/explorar`.
+- [ ] **Paso 10. Explorar.** Buscador (con `useDebounce` y `useRef`), filtros de género y plataforma, **ordenación**, paginación y `GameCard` con la estrella de favorito.
+  - Rama: `feature/explore`.
   - **Commit:** `funcionalidad: explorar con filtros, ordenación y paginación`
 
 ### Bloque F: detalle y favoritos
@@ -225,17 +230,17 @@ Un tablero con 3 columnas: **Por hacer**, **Haciendo** y **Hecho**. Una tarjeta 
 | Despliegue | Pasos 7 y 14 |
 | React + Express | `frontend/` y `backend/` |
 | SQL con relaciones (2 o más) | Apartado 4.3 |
-| API REST con CRUD (GET, POST, PUT, DELETE) | `/api/favoritos` |
+| API REST con CRUD (GET, POST, PUT, DELETE) | `/api/favorites` |
 | Sin plantillas (Pug, etc.) | Solo se devuelve JSON |
 | Paginación | Explorar y favoritos |
 | JWT | Paso 4 |
 | `useState` | Formularios y filtros |
-| `useEffect` | Peticiones HTTP (en `usePeticion`) |
-| `useContext` | `ContextoAutenticacion` |
-| `useParams` | `DetalleJuego` |
+| `useEffect` | Peticiones HTTP (en `useFetch`) |
+| `useContext` | `AuthContext` |
+| `useParams` | `GameDetail` |
 | `useRef` | Foco del buscador |
-| Ganchos propios | `usePeticion` y `useRetardo` |
-| Enrutamiento y rutas protegidas | React Router y `RutaProtegida` |
+| Ganchos propios | `useFetch` y `useDebounce` |
+| Enrutamiento y rutas protegidas | React Router y `ProtectedRoute` |
 | Filtros y ordenación | Explorar |
 | Formularios | Acceso y registro |
 | `reset.css`, mobile-first, HTML5 semántico | Paso 8 |
@@ -258,7 +263,7 @@ Si algún paso (por ejemplo la ordenación o el filtro de completados) se compli
 
 ## 9. Despliegue: variables y trampas
 
-**Variables de entorno del backend:** `PUERTO`, `URL_BASE_DATOS`, `SECRETO_JWT`, `CLAVE_RAWG`, `URL_FRONTEND`.
+**Variables de entorno del backend:** `PORT`, `DATABASE_URL`, `JWT_SECRET`, `RAWG_API_KEY`, `FRONTEND_URL`.
 **Variable del frontend:** `VITE_URL_API`.
 
 - Render duerme la API tras 15 minutos sin tráfico y tarda en despertar. **Ábrela antes de presentar.**

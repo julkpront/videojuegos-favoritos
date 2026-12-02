@@ -22,36 +22,36 @@ Los datos de los juegos (título, imagen, géneros, plataformas...) vienen de la
 
 ```mermaid
 erDiagram
-    usuarios ||--o{ favoritos : "guarda"
-    juegos ||--o{ favoritos : "aparece en"
+    users ||--o{ favorites : "guarda"
+    games ||--o{ favorites : "aparece en"
 
-    usuarios {
+    users {
         int id PK
-        varchar nombre_usuario UK
-        varchar correo UK
-        varchar contrasena_hash
+        varchar username UK
+        varchar email UK
+        varchar password_hash
     }
-    juegos {
-        int id_rawg PK
-        varchar titulo
-        varchar imagen
-        date fecha_lanzamiento
-        numeric puntuacion
+    games {
+        int rawg_id PK
+        varchar title
+        varchar image
+        date release_date
+        numeric rating
     }
-    favoritos {
+    favorites {
         int id PK
-        int usuario_id FK
-        int juego_id FK
-        boolean completado
-        timestamp creado_en
+        int user_id FK
+        int game_id FK
+        boolean completed
+        timestamp created_at
     }
 ```
 
 - Un **usuario** puede tener muchos **favoritos**, y un **juego** puede estar en los favoritos de muchos usuarios.
-- Entre usuarios y juegos hay por tanto una relación **muchos a muchos**, que se resuelve con la tabla intermedia `favoritos`.
-- La restricción `UNIQUE (usuario_id, juego_id)` impide que un usuario guarde dos veces el mismo juego.
-- La columna `creado_en` de `favoritos` guarda el momento exacto (fecha y hora) en que se añadió el favorito. La rellena la base de datos automáticamente y sirve para mostrar primero los últimos favoritos añadidos.
-- La tabla `juegos` guarda una copia mínima de cada juego favorito para poder mostrar los favoritos sin consultar RAWG cada vez.
+- Entre usuarios y juegos hay por tanto una relación **muchos a muchos**, que se resuelve con la tabla intermedia `favorites`.
+- La restricción `UNIQUE (user_id, game_id)` impide que un usuario guarde dos veces el mismo juego.
+- La columna `created_at` de `favorites` guarda el momento exacto (fecha y hora) en que se añadió el favorito. La rellena la base de datos automáticamente y sirve para mostrar primero los últimos favoritos añadidos.
+- La tabla `games` guarda una copia mínima de cada juego favorito para poder mostrar los favoritos sin consultar RAWG cada vez.
 
 ## 4. Bocetos de las pantallas
 
@@ -63,23 +63,23 @@ Versión móvil (mobile-first). En pantallas grandes, las tarjetas se reparten e
 
 Buscador, filtros de género y plataforma, ordenación y paginación. La estrella ☆ significa "no está en favoritos" y ★ "ya está en favoritos". Si no has iniciado sesión, pulsar la estrella lleva a la pantalla de acceso.
 
-### 4.2 Detalle del juego (`/juego/:idRawg`)
+### 4.2 Detalle del juego (`/game/:rawgId`)
 
 ![Boceto de la pantalla Detalle](bocetos/detalle.png)
 
 Información completa del juego y botón para añadirlo o quitarlo de favoritos.
 
-### 4.3 Acceso (`/acceso`)
+### 4.3 Acceso (`/login`)
 
 ![Boceto de la pantalla Acceso](bocetos/acceso.png)
 
-### 4.4 Registro (`/registro`)
+### 4.4 Registro (`/register`)
 
 ![Boceto de la pantalla Registro](bocetos/registro.png)
 
 Los mensajes de error de cada campo aparecen debajo de él.
 
-### 4.5 Favoritos (`/favoritos`, solo con sesión iniciada)
+### 4.5 Favoritos (`/favorites`, solo con sesión iniciada)
 
 ![Boceto de la pantalla Favoritos](bocetos/favoritos.png)
 
