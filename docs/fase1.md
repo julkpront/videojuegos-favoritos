@@ -30,7 +30,6 @@ erDiagram
         varchar nombre_usuario UK
         varchar correo UK
         varchar contrasena_hash
-        timestamp creado_en
     }
     juegos {
         int id_rawg PK
@@ -51,6 +50,7 @@ erDiagram
 - Un **usuario** puede tener muchos **favoritos**, y un **juego** puede estar en los favoritos de muchos usuarios.
 - Entre usuarios y juegos hay por tanto una relación **muchos a muchos**, que se resuelve con la tabla intermedia `favoritos`.
 - La restricción `UNIQUE (usuario_id, juego_id)` impide que un usuario guarde dos veces el mismo juego.
+- La columna `creado_en` de `favoritos` guarda el momento exacto (fecha y hora) en que se añadió el favorito. La rellena la base de datos automáticamente y sirve para mostrar primero los últimos favoritos añadidos.
 - La tabla `juegos` guarda una copia mínima de cada juego favorito para poder mostrar los favoritos sin consultar RAWG cada vez.
 
 ## 4. Bocetos de las pantallas

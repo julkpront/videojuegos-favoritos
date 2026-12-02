@@ -36,6 +36,7 @@ Los datos de los juegos vienen de la API de RAWG. La clave vive solo en el backe
 ## 3. Convenciones
 
 - **Nombres en español, sin tildes ni eñes:** funciones, variables, tablas, columnas, rutas y commits. Solo quedan en inglés las palabras del lenguaje y de las librerías (`async`, `fetch`, `useState`...). Los ganchos propios empiezan por `use` porque React lo exige.
+- **Módulos ES en el backend:** se escribe `import` y `export` (no `require`), igual que en React. Se activa con `"type": "module"` en `backend/package.json`.
 - **Ramas:** `main` (solo lo entregable), `develop` (trabajo) y `funcionalidad/<nombre>` por cada feature.
 - **Al terminar cada feature grande:** commit, push y merge a `develop`. Al final, `develop` pasa a `main`.
 - **Commits en español**, con este formato: `funcionalidad: ...`, `arreglo: ...`, `estilos: ...`, `docs: ...`.
@@ -95,7 +96,7 @@ videojuegos-favoritos/
 ### 4.3 Modelo de datos (PostgreSQL)
 
 ```
-usuarios   (id PK, nombre_usuario UNIQUE, correo UNIQUE, contrasena_hash, creado_en)
+usuarios   (id PK, nombre_usuario UNIQUE, correo UNIQUE, contrasena_hash)
 juegos     (id_rawg PK, titulo, imagen, fecha_lanzamiento, puntuacion)
 favoritos  (id PK, usuario_id FK→usuarios, juego_id FK→juegos,
             completado BOOLEAN DEFAULT false, creado_en,
@@ -104,6 +105,7 @@ favoritos  (id PK, usuario_id FK→usuarios, juego_id FK→juegos,
 
 - **Relaciones:** `usuarios` 1–N `favoritos` y `juegos` 1–N `favoritos`. Entre usuarios y juegos hay una relación N–M a través de `favoritos`.
 - **Sin duplicados:** el `UNIQUE (usuario_id, juego_id)` lo garantiza la propia base de datos.
+- **`creado_en` (en `favoritos`):** fecha y hora en que se añadió el favorito. La rellena la base de datos sola (`DEFAULT NOW()`) y sirve para ordenar la lista del más reciente al más antiguo.
 - **¿Por qué una tabla `juegos`?** Guarda una copia de lo mínimo (título, imagen...) para pintar tus favoritos sin pedirlos a RAWG cada vez.
 
 ### 4.4 Rutas de la API
