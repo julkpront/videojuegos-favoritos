@@ -4,6 +4,8 @@ import helmet from "helmet";
 import morgan from "morgan";
 import { entorno } from "./src/configuracion/entorno.js";
 import { comprobarConexion } from "./src/configuracion/baseDatos.js";
+import rutasAutenticacion from "./src/rutas/autenticacion.rutas.js";
+import { rutaNoEncontrada, manejarErrores } from "./src/middlewares/manejarErrores.js";
 
 const aplicacion = express();
 
@@ -23,6 +25,13 @@ aplicacion.get("/api/salud", async (peticion, respuesta) => {
     respuesta.status(500).json({ estado: "error", baseDatos: "sin conexion" });
   }
 });
+
+// Rutas de la API: todas las de este enrutador empiezan por /api/autenticacion
+aplicacion.use("/api/autenticacion", rutasAutenticacion);
+
+// Siempre al final: primero "ruta no encontrada" y después el manejador de errores
+aplicacion.use(rutaNoEncontrada);
+aplicacion.use(manejarErrores);
 
 // Arrancamos el servidor
 aplicacion.listen(entorno.puerto, () => {
