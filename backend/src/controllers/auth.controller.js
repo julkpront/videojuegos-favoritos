@@ -6,7 +6,7 @@ import {
   findByUsernameOrEmail,
   findForLogin,
   findById,
-} from "../queries/users.queries.js";
+} from "../models/users.model.js";
 
 const saltRounds = 10;
 
