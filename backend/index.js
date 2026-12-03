@@ -5,6 +5,7 @@ import morgan from "morgan";
 import { env } from "./src/config/env.js";
 import { checkConnection } from "./src/config/database.js";
 import authRoutes from "./src/routes/auth.routes.js";
+import gamesRoutes from "./src/routes/games.routes.js";
 import { notFound, errorHandler } from "./src/middlewares/errorHandler.js";
 
 const app = express();
@@ -26,8 +27,9 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
-// Rutas de la API: todas las de este enrutador empiezan por /api/auth
+// Rutas de la API: cada grupo cuelga de su prefijo (/api/auth, /api/games)
 app.use("/api/auth", authRoutes);
+app.use("/api/games", gamesRoutes);
 
 // Siempre al final: primero "ruta no encontrada" y después el manejador de errores
 app.use(notFound);
