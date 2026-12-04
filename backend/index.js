@@ -6,6 +6,7 @@ import { env } from "./src/config/env.js";
 import { checkConnection } from "./src/config/database.js";
 import authRoutes from "./src/routes/auth.routes.js";
 import gamesRoutes from "./src/routes/games.routes.js";
+import favoritesRoutes from "./src/routes/favorites.routes.js";
 import { notFound, errorHandler } from "./src/middlewares/errorHandler.js";
 
 const app = express();
@@ -27,9 +28,10 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
-// Rutas de la API: cada grupo cuelga de su prefijo (/api/auth, /api/games)
+// Rutas de la API: cada grupo cuelga de su prefijo (/api/auth, /api/games, /api/favorites)
 app.use("/api/auth", authRoutes);
 app.use("/api/games", gamesRoutes);
+app.use("/api/favorites", favoritesRoutes);
 
 // Siempre al final: primero "ruta no encontrada" y después el manejador de errores
 app.use(notFound);
