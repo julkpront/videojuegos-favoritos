@@ -1,0 +1,298 @@
+/* ==========================================================
+   VIDEOJUEGOS FAVORITOS · estilos globales
+   Tema: la estantería de un coleccionista de cartuchos.
+   Fondo oscuro como un salón de noche, plástico color crema
+   en las piezas, y cuatro colores de acento: coral, mostaza,
+   menta y crema (los mismos de la barra de carga).
+   ========================================================== */
+
+:root {
+  --ink: #15131f;
+  --ink-deep: #0e0c15;
+  --shelf: #221e33;
+  --shelf-edge: #3b3456;
+  --plastic: #d9d2bf;
+  --plastic-dark: #a9a089;
+  --label: #f4efe0;
+  --coral: #ff5c47;
+  --coral-dark: #b3392b;
+  --mint: #46e0a0;
+  --mint-dark: #25936a;
+  --mustard: #ffc533;
+  --text: #f1ecdf;
+  --muted: #a8a2bd;
+  --danger: #ff9c8e;
+
+  --font-heading: "Chakra Petch", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --max-width: 1180px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.55;
+  background-color: var(--ink);
+  /* Cuadrícula muy tenue, como una plancha de corte de maquetista */
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-heading);
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+}
+
+p {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--mint);
+  text-underline-offset: 3px;
+}
+
+img {
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--mint);
+  outline-offset: 3px;
+}
+
+/* ---------- Estructura general ---------- */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app__main {
+  flex: 1;
+}
+
+.page {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 4.5rem;
+}
+
+.page--narrow {
+  max-width: 620px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  color: #1a1626;
+  background: var(--mustard);
+  border-radius: 6px;
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+}
+
+.eyebrow {
+  margin-bottom: 0.4rem;
+  color: var(--mustard);
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.section-title {
+  margin: 2.25rem 0 0.75rem;
+  font-size: 1.5rem;
+}
+
+/* ---------- Botones: como los de un mando ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.75rem 1.3rem;
+  color: #1a1626;
+  font-family: var(--font-heading);
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  background: var(--plastic);
+  border: 0;
+  border-radius: 9px;
+  box-shadow: 0 4px 0 var(--plastic-dark);
+  cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s, filter 0.15s;
+}
+
+.btn:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--plastic-dark);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn--primary {
+  background: var(--coral);
+  box-shadow: 0 4px 0 var(--coral-dark);
+}
+
+.btn--primary:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--coral-dark);
+}
+
+.btn--saved {
+  background: var(--mint);
+  box-shadow: 0 4px 0 var(--mint-dark);
+}
+
+.btn--saved:active:not(:disabled) {
+  box-shadow: 0 1px 0 var(--mint-dark);
+}
+
+.btn--ghost {
+  color: var(--text);
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--shelf-edge);
+}
+
+.btn--ghost:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: inset 0 0 0 2px var(--shelf-edge);
+}
+
+.btn--small {
+  padding: 0.5rem 0.9rem;
+  font-size: 0.86rem;
+}
+
+.btn--block {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+/* ---------- Formularios ---------- */
+
+.field {
+  margin-bottom: 1.1rem;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--muted);
+  font-family: var(--font-heading);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  background: var(--ink-deep);
+  border: 2px solid var(--shelf-edge);
+  border-radius: 9px;
+}
+
+.field input::placeholder {
+  color: #6f6989;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--mint);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(70, 224, 160, 0.25);
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--coral);
+}
+
+.field__hint {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.field__error,
+.form-error {
+  margin: 0.4rem 0 0;
+  color: var(--danger);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.form-error {
+  margin-bottom: 0.75rem;
+}
+
+/* ---------- Imagen que no carga ---------- */
+
+.no-image {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--muted);
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: repeating-linear-gradient(45deg, #2b2640 0 10px, #25203a 10px 20px);
+}
+
+/* ---------- Accesibilidad: sin animaciones si el usuario lo prefiere ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

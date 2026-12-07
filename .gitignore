@@ -157,4 +157,4 @@ vite.config.ts.timestamp-*
 .nx/migrate-runs
 
 # Notas personales de estudio (no forman parte de la entrega)
-estudio/
+estudio/.vscode/

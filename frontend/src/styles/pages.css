@@ -1,0 +1,257 @@
+/* ==========================================================
+   PANTALLAS: portada, ficha del juego, acceso y registro,
+   y pestañas de la estantería.
+   ========================================================== */
+
+/* ---------- Portada ---------- */
+
+.hero {
+  padding: 2rem 0 2rem;
+}
+
+.hero h1 {
+  max-width: 14ch;
+  font-size: clamp(2.2rem, 6vw, 3.8rem);
+  line-height: 1.02;
+}
+
+.hero__text {
+  max-width: 52ch;
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+/* Barra de cuatro bloques de color bajo el título */
+.hero::after {
+  content: "";
+  display: block;
+  width: 180px;
+  height: 10px;
+  margin-top: 1.5rem;
+  background: linear-gradient(
+    90deg,
+    var(--coral) 0 25%,
+    var(--mustard) 25% 50%,
+    var(--mint) 50% 75%,
+    var(--plastic) 75% 100%
+  );
+}
+
+.hero--compact {
+  padding-bottom: 1.25rem;
+}
+
+.hero--compact h1 {
+  max-width: none;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+/* ---------- Ficha del juego ---------- */
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 1.25rem;
+  color: var(--muted);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--text);
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.detail__description {
+  grid-column: 1 / -1;
+  padding: 1.5rem;
+  background: var(--shelf);
+  border: 2px solid var(--shelf-edge);
+  border-radius: 14px;
+}
+
+@media (max-width: 860px) {
+  .detail {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+}
+
+/* Marco de plástico alrededor de la portada */
+.cover-frame {
+  aspect-ratio: 16 / 10;
+  padding: 14px;
+  background: linear-gradient(180deg, #e4decd, var(--plastic));
+  border-radius: 12px;
+  box-shadow: 0 8px 0 var(--plastic-dark), 0 22px 30px rgba(0, 0, 0, 0.5);
+}
+
+.cover-frame > img,
+.cover-frame > .no-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #2b2640;
+  border-radius: 4px;
+}
+
+.detail__info h1 {
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+}
+
+.spec {
+  margin: 1.25rem 0 1.5rem;
+}
+
+.spec > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 2px dashed var(--shelf-edge);
+}
+
+.spec dt {
+  color: var(--muted);
+}
+
+.spec dd {
+  margin: 0;
+  color: var(--mustard);
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.detail__group {
+  margin-top: 1.5rem;
+}
+
+.detail__group h2,
+.detail__description h2 {
+  font-size: 1.1rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  padding: 0.25rem 0.75rem;
+  font-family: var(--font-heading);
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--shelf);
+  border: 2px solid var(--shelf-edge);
+  border-radius: 999px;
+}
+
+.chips--platforms li {
+  color: #d8d2ee;
+  border-style: dashed;
+}
+
+.description__note {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-style: italic;
+}
+
+.description__text {
+  max-width: 75ch;
+  color: #ddd8ec;
+  white-space: pre-line;
+}
+
+.external-link {
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+/* ---------- Acceso y registro ---------- */
+
+.auth-panel {
+  position: relative;
+  margin: 2.25rem 0 1rem;
+  padding: 2.25rem 1.75rem 1.75rem;
+  background: var(--shelf);
+  border: 2px solid var(--shelf-edge);
+  border-radius: 14px;
+  box-shadow: 0 10px 0 #120f1c, 0 26px 40px rgba(0, 0, 0, 0.4);
+}
+
+/* Etiqueta pegada en el borde, como la de un cartucho */
+.auth-panel__tag {
+  position: absolute;
+  top: -15px;
+  left: 1.5rem;
+  margin: 0;
+  padding: 0.2rem 0.85rem;
+  color: #1a1626;
+  font-family: var(--font-heading);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  background: var(--mustard);
+  border-radius: 4px;
+}
+
+.auth-panel h1 {
+  font-size: 2rem;
+}
+
+.auth-panel__text {
+  margin-bottom: 1.5rem;
+  color: var(--muted);
+}
+
+.auth-panel__switch {
+  margin: 1.5rem 0 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------- Pestañas de la estantería ---------- */
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.tabs__button {
+  padding: 0.5rem 1.1rem;
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: transparent;
+  border: 2px solid var(--shelf-edge);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tabs__button:hover {
+  border-color: var(--muted);
+}
+
+.tabs__button[aria-pressed="true"] {
+  color: #1a1626;
+  background: var(--coral);
+  border-color: var(--coral);
+}
