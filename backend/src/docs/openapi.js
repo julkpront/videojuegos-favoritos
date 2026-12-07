@@ -83,7 +83,14 @@ const openapi = {
             },
           },
           400: validationResponse,
-          409: errorResponse("El nombre de usuario o el correo ya existen"),
+          409: {
+            description: "El nombre de usuario o el correo ya existen. Indica qué campo está repetido",
+            content: {
+              "application/json": {
+                schema: { $ref: "#/components/schemas/ValidationError" },
+              },
+            },
+          },
         },
       },
     },
@@ -122,8 +129,19 @@ const openapi = {
         summary: "Datos del usuario de la sesión actual",
         security: [{ bearerAuth: [] }],
         responses: {
-          200: { description: "Usuario autenticado" },
+          200: {
+            description: "Usuario autenticado",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: { user: { $ref: "#/components/schemas/User" } },
+                },
+              },
+            },
+          },
           401: unauthorizedResponse,
+          404: errorResponse("El usuario ya no existe"),
         },
       },
     },
@@ -160,7 +178,20 @@ const openapi = {
         tags: ["Juegos"],
         summary: "Géneros y plataformas disponibles para filtrar",
         responses: {
-          200: { description: "Listas de géneros y plataformas" },
+          200: {
+            description: "Listas de géneros y plataformas",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    genres: { type: "array", items: { $ref: "#/components/schemas/Filter" } },
+                    platforms: { type: "array", items: { $ref: "#/components/schemas/Filter" } },
+                  },
+                },
+              },
+            },
+          },
           502: errorResponse("RAWG no responde o devuelve un error"),
         },
       },
@@ -228,10 +259,25 @@ const openapi = {
           },
         },
         responses: {
-          201: { description: "Juego añadido a favoritos" },
+          201: {
+            description: "Juego añadido a favoritos",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    message: { type: "string", example: "Juego añadido a tus favoritos." },
+                    rawgId: { type: "integer", example: 3498 },
+                  },
+                },
+              },
+            },
+          },
           400: validationResponse,
           401: unauthorizedResponse,
+          404: errorResponse("El juego no existe en RAWG"),
           409: errorResponse("El juego ya estaba en favoritos"),
+          502: errorResponse("RAWG no responde o devuelve un error"),
         },
       },
     },
@@ -282,7 +328,20 @@ const openapi = {
           },
         },
         responses: {
-          200: { description: "Favorito actualizado" },
+          200: {
+            description: "Favorito actualizado",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    rawgId: { type: "integer", example: 3498 },
+                    completed: { type: "boolean", example: true },
+                  },
+                },
+              },
+            },
+          },
           400: validationResponse,
           401: unauthorizedResponse,
           404: errorResponse("Ese juego no está en tus favoritos"),
@@ -296,7 +355,19 @@ const openapi = {
           { name: "rawgId", in: "path", required: true, schema: { type: "integer" } },
         ],
         responses: {
-          200: { description: "Favorito eliminado" },
+          200: {
+            description: "Favorito eliminado",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    message: { type: "string", example: "Juego quitado de tus favoritos." },
+                  },
+                },
+              },
+            },
+          },
           400: validationResponse,
           401: unauthorizedResponse,
           404: errorResponse("Ese juego no está en tus favoritos"),
@@ -394,6 +465,13 @@ const openapi = {
           totalPages: { type: "integer", example: 2 },
           totalResults: { type: "integer", example: 15 },
           results: { type: "array", items: { $ref: "#/components/schemas/FavoriteGame" } },
+        },
+      },
+      Filter: {
+        type: "object",
+        properties: {
+          id: { type: "integer", example: 4 },
+          name: { type: "string", example: "Action" },
         },
       },
       ApiError: {
